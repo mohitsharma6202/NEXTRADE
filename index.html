@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexTrade — Next-Gen Trading Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== CSS VARIABLES ===== */
+    :root {
+      --bg-deep:    #060810;
+      --bg-mid:     #0d1117;
+      --bg-card:    rgba(255,255,255,0.04);
+      --border:     rgba(255,255,255,0.08);
+      --green:      #00e5a0;
+      --green-glow: rgba(0,229,160,0.25);
+      --red:        #ff4d6a;
+      --gold:       #f0c040;
+      --text:       #e8edf5;
+      --muted:      #687590;
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-body:    'DM Sans', sans-serif;
+      --font-mono:    'JetBrains Mono', monospace;
+    }
+
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; }
+
+    /* ===== NOISE OVERLAY ===== */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0; opacity: 0.4;
+    }
+
+    /* ===== NAVBAR ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%; height: 70px;
+      background: rgba(6,8,16,0.75);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, var(--green), #00b8ff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-size: 0.88rem; letter-spacing: 1px; text-transform: uppercase;
+      color: var(--muted); transition: color 0.3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 1px; background: var(--green);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-links a.active { color: var(--green); }
+    .nav-links a.active::after { width: 100%; }
+    .nav-cta {
+      background: var(--green); color: #000;
+      padding: 0.55rem 1.4rem; border-radius: 6px;
+      font-size: 0.85rem; font-weight: 600; letter-spacing: 0.5px;
+      transition: box-shadow 0.3s, transform 0.2s;
+    }
+    .nav-cta:hover {
+      box-shadow: 0 0 20px var(--green-glow);
+      transform: translateY(-1px);
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh; padding: 70px 5% 0;
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+    }
+    /* Animated gradient mesh background */
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 50%, rgba(0,229,160,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 20% 80%, rgba(0,184,255,0.05) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 50% 20%, rgba(240,192,64,0.03) 0%, transparent 50%);
+      animation: meshShift 10s ease-in-out infinite alternate;
+    }
+    @keyframes meshShift {
+      from { opacity: 0.8; transform: scale(1); }
+      to   { opacity: 1;   transform: scale(1.05); }
+    }
+
+    /* Grid lines */
+    .hero-grid {
+      position: absolute; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 680px; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid rgba(0,229,160,0.3);
+      background: rgba(0,229,160,0.07);
+      padding: 6px 14px; border-radius: 100px;
+      font-size: 0.78rem; font-family: var(--font-mono);
+      color: var(--green); letter-spacing: 1px;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.8s ease both;
+    }
+    .hero-tag span { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{ opacity:1; } 50%{ opacity:0.3; } }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(4rem, 9vw, 8rem);
+      line-height: 0.95;
+      letter-spacing: 2px;
+      animation: fadeUp 0.8s 0.15s ease both;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--green) 0%, #00b8ff 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      margin: 1.5rem 0 2.5rem;
+      font-size: 1.1rem; line-height: 1.7; color: var(--muted);
+      max-width: 520px;
+      animation: fadeUp 0.8s 0.3s ease both;
+    }
+    .hero-btns {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      animation: fadeUp 0.8s 0.45s ease both;
+    }
+    .btn-primary {
+      background: var(--green); color: #000;
+      padding: 0.85rem 2.2rem; border-radius: 8px;
+      font-weight: 600; font-size: 0.95rem;
+      transition: box-shadow 0.3s, transform 0.2s;
+      border: none; cursor: pointer;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 30px var(--green-glow), 0 8px 20px rgba(0,0,0,0.4);
+      transform: translateY(-2px);
+    }
+    .btn-ghost {
+      background: transparent; color: var(--text);
+      padding: 0.85rem 2.2rem; border-radius: 8px;
+      font-size: 0.95rem; border: 1px solid var(--border);
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .btn-ghost:hover { border-color: var(--green); background: rgba(0,229,160,0.06); }
+
+    /* Ticker tape */
+    .ticker-bar {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      border-top: 1px solid var(--border);
+      background: rgba(13,17,23,0.6); backdrop-filter: blur(10px);
+      overflow: hidden; padding: 10px 0;
+    }
+    .ticker-inner {
+      display: flex; gap: 3rem; white-space: nowrap;
+      animation: ticker 30s linear infinite;
+      font-family: var(--font-mono); font-size: 0.8rem;
+    }
+    .ticker-inner span { color: var(--muted); }
+    .ticker-inner .up { color: var(--green); }
+    .ticker-inner .dn { color: var(--red); }
+    @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* Hero image / chart visual */
+    .hero-visual {
+      position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+      width: 55%; max-width: 900px; z-index: 0;
+      opacity: 0.85;
+      animation: fadeIn 1.2s 0.5s ease both;
+    }
+    .hero-visual img {
+      width: 100%; border-radius: 16px 0 0 16px;
+      mask-image: linear-gradient(to left, rgba(0,0,0,0.9) 60%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,0.9) 60%, transparent 100%);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+
+    /* ===== STATS BAR ===== */
+    .stats-bar {
+      background: var(--bg-mid);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 3rem 5%;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 2rem; text-align: center;
+    }
+    .stat-item h3 {
+      font-family: var(--font-display);
+      font-size: 3rem; letter-spacing: 2px;
+      background: linear-gradient(135deg, var(--green), #00b8ff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-item p { font-size: 0.85rem; color: var(--muted); margin-top: 4px; letter-spacing: 0.5px; }
+
+    /* ===== SECTION WRAPPER ===== */
+    section { padding: 6rem 5%; }
+    .section-label {
+      font-family: var(--font-mono); font-size: 0.75rem;
+      color: var(--green); letter-spacing: 3px; text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      letter-spacing: 2px; line-height: 1;
+      margin-bottom: 1rem;
+    }
+    .section-sub { color: var(--muted); font-size: 1rem; max-width: 500px; line-height: 1.7; }
+
+    /* ===== FEATURES ===== */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem; margin-top: 3.5rem;
+    }
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 2rem;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .feature-card::before {
+      content: ''; position: absolute; inset: 0; border-radius: 16px;
+      background: radial-gradient(ellipse at top left, rgba(0,229,160,0.06), transparent 60%);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .feature-card:hover { transform: translateY(-6px); border-color: rgba(0,229,160,0.3); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: rgba(0,229,160,0.1); border: 1px solid rgba(0,229,160,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 1.2rem;
+    }
+    .feature-card h4 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.6rem; }
+    .feature-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
+
+    /* ===== LIVE SECTION ===== */
+    .live-section { background: var(--bg-mid); }
+    .live-layout {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center; margin-top: 3rem;
+    }
+    .live-image-wrap {
+      position: relative; border-radius: 16px; overflow: hidden;
+    }
+    .live-image-wrap img { border-radius: 16px; width: 100%; display: block; }
+    .live-badge {
+      position: absolute; top: 16px; left: 16px;
+      background: rgba(0,229,160,0.1); border: 1px solid rgba(0,229,160,0.3);
+      backdrop-filter: blur(10px);
+      padding: 6px 14px; border-radius: 100px;
+      font-family: var(--font-mono); font-size: 0.75rem; color: var(--green);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .live-badge span { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 1s infinite; }
+    .live-content p { color: var(--muted); line-height: 1.8; margin-bottom: 1.5rem; }
+    .live-features { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; }
+    .live-features li {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.92rem; color: var(--muted);
+    }
+    .live-features li::before {
+      content: '✓'; width: 22px; height: 22px;
+      background: rgba(0,229,160,0.1); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; color: var(--green); flex-shrink: 0;
+    }
+
+    /* Mini chart cards */
+    .mini-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+    .mini-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.2rem;
+    }
+    .mini-card .symbol { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; }
+    .mini-card .price { font-size: 1.3rem; font-weight: 600; margin: 4px 0; }
+    .mini-card .change { font-family: var(--font-mono); font-size: 0.8rem; }
+    .up-text { color: var(--green); }
+    .dn-text { color: var(--red); }
+
+    /* ===== TESTIMONIALS ===== */
+    .testimonials-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem; margin-top: 3rem;
+    }
+    .test-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.8rem;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .test-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(0,0,0,0.25); }
+    .test-card .quote { font-size: 0.95rem; line-height: 1.75; color: var(--muted); margin-bottom: 1.2rem; }
+    .test-author { display: flex; align-items: center; gap: 12px; }
+    .test-avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      object-fit: cover; border: 2px solid rgba(0,229,160,0.3);
+    }
+    .test-name { font-weight: 600; font-size: 0.9rem; }
+    .test-role { font-size: 0.78rem; color: var(--muted); }
+    .stars { color: var(--gold); font-size: 0.8rem; margin-bottom: 0.8rem; letter-spacing: 2px; }
+
+    /* ===== CTA SECTION ===== */
+    .cta-section {
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .cta-section::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(0,229,160,0.08), transparent 70%);
+    }
+    .cta-section .section-title { margin-bottom: 1rem; }
+    .cta-section p { color: var(--muted); max-width: 480px; margin: 0 auto 2.5rem; line-height: 1.7; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--bg-mid);
+      border-top: 1px solid var(--border);
+      padding: 4rem 5% 2rem;
+    }
+    .footer-top {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem; margin-bottom: 3rem;
+    }
+    .footer-brand p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; margin-top: 1rem; max-width: 280px; }
+    .footer-col h5 {
+      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px;
+      color: var(--green); margin-bottom: 1.2rem;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+    .footer-col ul li a { color: var(--muted); font-size: 0.9rem; transition: color 0.2s; }
+    .footer-col ul li a:hover { color: var(--text); }
+    .footer-bottom {
+      border-top: 1px solid var(--border); padding-top: 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.82rem; color: var(--muted);
+    }
+    .footer-socials { display: flex; gap: 1rem; }
+    .footer-socials a {
+      width: 36px; height: 36px; border-radius: 8px;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; color: var(--muted);
+      transition: border-color 0.3s, color 0.3s;
+    }
+    .footer-socials a:hover { border-color: var(--green); color: var(--green); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .hero-visual { display: none; }
+      .live-layout { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .stats-bar { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .hero h1 { font-size: 3.5rem; }
+      .stats-bar { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+      .footer-top { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav>
+  <div class="nav-logo">NEX<span style="color:#fff;">TRADE</span></div>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#markets">Markets</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="contact.html" class="nav-cta">Get Started</a>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-content">
+    <div class="hero-tag">
+    </div>
+    <h1>TRADE<br/>THE <em>FUTURE</em><br/>NOW.</h1>
+    <p>Institutional-grade tools for the modern investor. Execute in milliseconds, analyze with AI, and grow your portfolio with confidence.</p>
+    <div class="hero-btns">
+      <a href="contact.html" class="btn-primary">Start Trading Free</a>
+      <a href="about.html" class="btn-ghost">Watch Demo →</a>
+    </div>
+  </div>
+
+  <!-- Hero chart image -->
+  <div class="hero-visual">
+    <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1200&q=80" alt="Trading Dashboard" />
+  </div>
+
+  <!-- Ticker tape -->
+  <div class="ticker-bar">
+    <div class="ticker-inner">
+      <span>RELIANCE</span><span class="up">▲ 2,945.60 &nbsp;+1.24%</span>
+      <span>TCS</span><span class="dn">▼ 3,812.10 &nbsp;−0.38%</span>
+      <span>HDFC</span><span class="up">▲ 1,723.45 &nbsp;+0.91%</span>
+      <span>BTC/USD</span><span class="up">▲ 62,840.00 &nbsp;+2.15%</span>
+      <span>NIFTY 50</span><span class="up">▲ 22,445.65 &nbsp;+0.67%</span>
+      <span>SENSEX</span><span class="up">▲ 73,918.00 &nbsp;+0.55%</span>
+      <span>INFOSYS</span><span class="dn">▼ 1,502.30 &nbsp;−0.72%</span>
+      <span>ETH/USD</span><span class="up">▲ 3,410.00 &nbsp;+1.80%</span>
+      <!-- duplicate for seamless loop -->
+      <span>RELIANCE</span><span class="up">▲ 2,945.60 &nbsp;+1.24%</span>
+      <span>TCS</span><span class="dn">▼ 3,812.10 &nbsp;−0.38%</span>
+      <span>HDFC</span><span class="up">▲ 1,723.45 &nbsp;+0.91%</span>
+      <span>BTC/USD</span><span class="up">▲ 62,840.00 &nbsp;+2.15%</span>
+      <span>NIFTY 50</span><span class="up">▲ 22,445.65 &nbsp;+0.67%</span>
+      <span>SENSEX</span><span class="up">▲ 73,918.00 &nbsp;+0.55%</span>
+      <span>INFOSYS</span><span class="dn">▼ 1,502.30 &nbsp;−0.72%</span>
+      <span>ETH/USD</span><span class="up">▲ 3,410.00 &nbsp;+1.80%</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STATS BAR ===== -->
+<div class="stats-bar">
+  <div class="stat-item"><h3>₹2.4T</h3><p>Daily Trading Volume</p></div>
+  <div class="stat-item"><h3>4.8M+</h3><p>Active Traders</p></div>
+  <div class="stat-item"><h3>99.9%</h3><p>Platform Uptime</p></div>
+  <div class="stat-item"><h3>0ms*</h3><p>Execution Latency</p></div>
+</div>
+
+<!-- ===== FEATURES ===== -->
+<section id="features">
+  <div class="section-label"></div>
+  <h2 class="section-title">BUILT FOR<br/><em style="background:linear-gradient(90deg,var(--green),#00b8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">SPEED & SCALE</em></h2>
+  <p class="section-sub">Every feature engineered to give you an edge in today's hyper-competitive markets.</p>
+
+  <div class="features-grid">
+    <!-- Card 1 -->
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h4>Sub-Millisecond Execution</h4>
+      <p>Co-located servers at NSE/BSE data centers ensure your orders reach the exchange before anyone else. Race-condition free order matching.</p>
+    </div>
+    <!-- Card 2 -->
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <h4>AI-Powered Analytics</h4>
+      <p>Machine-learning models trained on 20 years of market data. Get predictive insights, anomaly detection, and pattern recognition in real time.</p>
+    </div>
+    <!-- Card 3 -->
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h4>Bank-Grade Security</h4>
+      <p>256-bit AES encryption, biometric 2FA, and cold wallet storage for crypto assets. SEBI-registered and CDSL depository partner.</p>
+    </div>
+    <!-- Card 4 -->
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h4>Advanced Charting</h4>
+      <p>100+ technical indicators, drawing tools, multi-timeframe analysis, and custom strategy backtesting—all in a blazing-fast WebGL canvas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== LIVE MARKETS ===== -->
+<section id="markets" class="live-section">
+  <div class="section-label"> </div>
+  <div class="live-layout">
+    <div class="live-image-wrap">
+      <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&q=80" alt="Live trading terminal" />
+      <div class="live-badge"><span></span> Live Trading Terminal</div>
+    </div>
+    <div class="live-content">
+      <h2 class="section-title" style="font-size:clamp(2rem,4vw,3.5rem);">REAL-TIME<br/>MARKET PULSE</h2>
+      <p>Monitor every tick across equities, F&O, currency, and commodities—all on one intelligent dashboard. Never miss an opportunity again.</p>
+      <ul class="live-features">
+        <li>Level 2 order book with 20-depth market data</li>
+        <li>Streaming news feed with sentiment scoring</li>
+        <li>One-click hedging and basket orders</li>
+        <li>Algo trading APIs with FIX/WebSocket protocols</li>
+        <li>Portfolio P&L with tax-loss harvesting advisor</li>
+      </ul>
+
+      <!-- Mini chart cards -->
+      <div class="mini-charts">
+        <div class="mini-card">
+          <div class="symbol">NIFTY 50</div>
+          <div class="price">22,445</div>
+          <div class="change up-text">▲ +148.65 (+0.67%)</div>
+        </div>
+        <div class="mini-card">
+          <div class="symbol">SENSEX</div>
+          <div class="price">73,918</div>
+          <div class="change up-text">▲ +391.20 (+0.53%)</div>
+        </div>
+        <div class="mini-card">
+          <div class="symbol">BTC/USD</div>
+          <div class="price">$62,840</div>
+          <div class="change up-text">▲ +1,320 (+2.15%)</div>
+        </div>
+        <div class="mini-card">
+          <div class="symbol">GOLD</div>
+          <div class="price">$2,341</div>
+          <div class="change dn-text">▼ −8.40 (−0.36%)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TESTIMONIALS ===== -->
+<section id="testimonials">
+  <div class="section-label"> </div>
+  <h2 class="section-title">WHAT OUR<br/><em style="background:linear-gradient(90deg,var(--green),#00b8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">TRADERS SAY</em></h2>
+  <div class="testimonials-grid">
+    <div class="test-card">
+      <div class="stars">★★★★★</div>
+      <p class="quote">"NexTrade completely changed how I approach intraday trading. The execution speed alone has made me 30% more profitable. Nothing comes close."</p>
+      <div class="test-author">
+        <img class="test-avatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&q=80" alt="Arjun" />
+        <div>
+          <div class="test-name">Arjun Mehta</div>
+          <div class="test-role">Proprietary Trader, Mumbai</div>
+        </div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="stars">★★★★★</div>
+      <p class="quote">"The AI analytics flagged a breakout in my watchlist three hours before it happened. I've never experienced anything this sophisticated at this price point."</p>
+      <div class="test-author">
+        <img class="test-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80" alt="Priya" />
+        <div>
+          <div class="test-name">Priya Sharma</div>
+          <div class="test-role">Quant Analyst, Bangalore</div>
+        </div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="stars">★★★★★</div>
+      <p class="quote">"Migrated from two other platforms. NexTrade's API latency numbers are real—I've tested them. This is the platform serious traders have been waiting for."</p>
+      <div class="test-author">
+        <img class="test-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80" alt="Vikram" />
+        <div>
+          <div class="test-name">Vikram Nair</div>
+          <div class="test-role">HFT Developer, Delhi</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta-section">
+  <div class="section-label">// Get Started Today</div>
+  <h2 class="section-title">READY TO<br/><em style="background:linear-gradient(90deg,var(--green),#00b8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">TRADE SMARTER?</em></h2>
+  <p>Open your account in under 2 minutes. No hidden fees. No lock-in contracts. Just pure market access.</p>
+  <a href="contact.html" class="btn-primary">Open Free Account →</a>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="nav-logo" style="font-size:1.8rem;">NEX<span style="color:#fff;">TRADE</span></div>
+      <p>India's fastest-growing trading platform, trusted by millions of retail and institutional investors for unmatched speed and intelligence.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Platform</h5>
+      <ul>
+        <li><a href="#">Equities</a></li>
+        <li><a href="#">F&O</a></li>
+        <li><a href="#">Crypto</a></li>
+        <li><a href="#">Mutual Funds</a></li>
+        <li><a href="#">Algo Trading</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Company</h5>
+      <ul>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="#">Blog</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Legal</h5>
+      <ul>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Risk Disclosure</a></li>
+        <li><a href="#">SEBI Disclaimer</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 NexTrade Pvt. Ltd. — SEBI Reg. INZ000000000 | NSE | BSE | MCX</p>
+    <div class="footer-socials">
+      <a href="#">𝕏</a>
+      <a href="#">in</a>
+      <a href="#">▶</a>
+      <a href="#">f</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
